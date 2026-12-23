@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: finsight-api
+    runtime: docker
+    plan: starter
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    disk:
+      name: finsight-data
+      mountPath: /var/data/finsight
+      sizeGB: 5
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATA_DIR
+        value: /var/data/finsight
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.6-flash
+      - key: CORS_ORIGINS
+        sync: false
+      - key: RAG_RELEVANCE_THRESHOLD
+        value: "0.25"
+      - key: HF_HUB_OFFLINE
+        value: "1"

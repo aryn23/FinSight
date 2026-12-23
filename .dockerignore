@@ -1,0 +1,13 @@
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+.env
+.env.local
+.DS_Store
+data/
+frontend/
+tests/
+README.md
+AGENTS.md

@@ -1,0 +1,36 @@
+# Virtual environment
+.venv/
+
+# Python cache & bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Environment variables & secrets
+.env
+.env.local
+frontend/.env
+frontend/.env.local
+
+# macOS metadata
+.DS_Store
+
+# Model caches & local databases / vector stores
+.hf_cache/
+*.db
+*.sqlite3
+chroma_db/
+data/chromadb/
+
+# Uploaded annual reports & generated processing artifacts
+data/annual_reports/*.pdf
+data/report_metadata/*.json
+data/extracted_text/*.json
+data/chunks/*.json
+data/financial_analysis/*.json
+
+# Frontend dependencies & build output
+frontend/node_modules/
+frontend/dist/

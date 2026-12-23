@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pymupdf
+sentence-transformers
+chromadb
+google-genai
+pandas
+numpy
+plotly
+python-dotenv
+python-multipart
+pydantic
+pydantic-settings
+pytest
