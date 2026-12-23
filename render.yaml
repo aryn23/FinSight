@@ -11,6 +11,8 @@ services:
       mountPath: /var/data/finsight
       sizeGB: 5
     envVars:
+      - key: PORT
+        value: "8000"
       - key: APP_ENV
         value: production
       - key: DATA_DIR

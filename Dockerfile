@@ -1,33 +1,42 @@
 FROM python:3.11-slim
 
+# Hugging Face Spaces runs containers as non-root UID 1000 on port 7860
+RUN useradd -m -u 1000 user
+
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
-    HF_HOME=/app/.hf_cache
+    HOME=/home/user \
+    PATH="/home/user/.local/bin:${PATH}" \
+    HF_HOME=/home/user/.cache/huggingface \
+    DATA_DIR=/home/user/data \
+    APP_ENV=production \
+    PORT=7860
 
 WORKDIR /app
 
-# Install Python dependencies first for better layer caching
-COPY requirements.txt .
-RUN pip install --upgrade pip && pip install -r requirements.txt
+# Create writable data & cache directories for non-root user
+RUN mkdir -p /home/user/data /home/user/.cache/huggingface && \
+    chown -R user:user /app /home/user
 
-# Pre-download the local embedding model into the image so cold starts stay fast/offline
+USER user
+
+# Install CPU-only PyTorch first (keeps image much smaller and builds faster on CPU hosts)
+COPY --chown=user:user requirements.txt .
+RUN pip install --user --upgrade pip && \
+    pip install --user torch --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --user -r requirements.txt
+
+# Pre-download the local embedding model into the image for fast offline cold starts
 RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('all-MiniLM-L6-v2')"
 
 # Copy backend source
-COPY app.py .
-COPY app ./app
+COPY --chown=user:user app.py .
+COPY --chown=user:user app ./app
 
-# Create mount point for persistent storage (PDFs, JSON artifacts, ChromaDB)
-RUN mkdir -p /var/data/finsight
+EXPOSE 7860
 
-ENV DATA_DIR=/var/data/finsight \
-    APP_ENV=production \
-    PORT=8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=25s --retries=3 \
+    CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ.get(\"PORT\", \"7860\")}/health')" || exit 1
 
-EXPOSE 8000
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')" || exit 1
-
-CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-7860}"]
